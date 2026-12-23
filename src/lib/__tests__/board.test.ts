@@ -48,6 +48,14 @@ describe('moveCard', () => {
     expect(moveCard(state, 'a', 'missing')).toBe(state);
   });
 
+  it('returns the same board when a same-column drop leaves the order unchanged', () => {
+    const state = board();
+    // Dropping A on the upper half of B would re-insert it at index 0: no change.
+    expect(moveCard(state, 'a', 'col-1', 'b', false)).toBe(state);
+    // Dropping A on the lower half of B is a real reorder and must be kept.
+    expect(moveCard(state, 'a', 'col-1', 'b', true)).not.toBe(state);
+  });
+
   it('ignores a positional anchor when positional movement is disabled', () => {
     const filtered = { ...board(), cards: { ...board().cards } };
     const moved = moveCard(filtered, 'a', 'col-2', 'c', false, { positional: false });
@@ -197,6 +205,12 @@ describe('updateCard', () => {
   it('is a no-op for an unknown card', () => {
     const state = board();
     expect(updateCard(state, 'missing', draft())).toBe(state);
+  });
+
+  it('returns the same board when the edit changes nothing', () => {
+    const state = board();
+    state.cards.c = { id: 'c', title: 'C', priority: 'low', createdAt: 3, dueDate: '2026-01-01', description: 'note' };
+    expect(updateCard(state, 'c', draft({ title: 'C', priority: 'low', dueDate: '2026-01-01', description: 'note' }))).toBe(state);
   });
 
   it('cannot introduce a duplicate card, because the id is not the draft to set', () => {

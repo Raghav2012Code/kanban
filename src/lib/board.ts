@@ -52,6 +52,16 @@ export function moveCard(state: BoardState, cardId: string, targetColumnId: stri
   const insertAt = targetIndex < 0 ? targetIds.length : targetIndex + (insertAfter ? 1 : 0);
   targetIds.splice(insertAt, 0, cardId);
 
+  // Dropping a card back where it already sits changes nothing: return the
+  // same state so no move is announced and no no-op undo step is recorded.
+  if (
+    sourceColumn.id === targetColumn.id &&
+    targetIds.length === sourceIds.length &&
+    targetIds.every((id, index) => id === sourceIds[index])
+  ) {
+    return state;
+  }
+
   return {
     ...state,
     columns: state.columns.map((column) => {
@@ -158,6 +168,15 @@ export function addCard(state: BoardState, columnId: string, card: CardItem): Bo
 export function updateCard(state: BoardState, cardId: string, draft: CardDraft): BoardState {
   const existing = state.cards[cardId];
   if (!existing) return state;
+  // An edit that changes nothing returns the same board (no no-op undo step).
+  if (
+    existing.title === draft.title &&
+    existing.priority === draft.priority &&
+    (existing.description ?? '') === (draft.description ?? '') &&
+    (existing.dueDate ?? '') === (draft.dueDate ?? '')
+  ) {
+    return state;
+  }
   const updated: CardItem = {
     id: existing.id,
     title: draft.title,
