@@ -56,8 +56,8 @@ export function moveCard(state: BoardState, cardId: string, targetColumnId: stri
   // same state so no move is announced and no no-op undo step is recorded.
   if (
     sourceColumn.id === targetColumn.id &&
-    targetIds.length === sourceIds.length &&
-    targetIds.every((id, index) => id === sourceIds[index])
+    targetIds.length === sourceColumn.cardIds.length &&
+    targetIds.every((id, index) => id === sourceColumn.cardIds[index])
   ) {
     return state;
   }
